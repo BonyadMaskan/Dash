@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>داشبورد راهبردی و مدیریتی مسکن محرومین</title>
+
+  <style>
+    @font-face {
+      font-family: 'Vazirmatn';
+      src: url('./Vazirmatn-Regular.woff2') format('woff2');
+      font-weight: 400;
+    }
+
+    @font-face {
+      font-family: 'Vazirmatn';
+      src: url('./Vazirmatn-Bold.woff2') format('woff2');
+      font-weight: 700;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Vazirmatn';
+      background: #eef3f8;
+      color: #1f2937;
+      overflow-x: hidden;
+    }
+
+    .header {
+      position: relative;
+      background:
+      radial-gradient(circle at top right, rgba(59,130,246,.35), transparent 35%),
+      radial-gradient(circle at bottom left, rgba(16,185,129,.28), transparent 35%),
+      linear-gradient(135deg,#020617,#0f172a,#1e3a8a,#0f766e);
+      color: white;
+      padding: 70px 55px 90px;
+      overflow: hidden;
+      border-bottom-left-radius: 45px;
+      border-bottom-right-radius: 45px;
+      box-shadow: 0 10px 30px rgba(0,0,0,.18);
+    }
+
+    .header::before {
+      content: '';
+      position: absolute;
+      width: 850px;
+      height: 850px;
+      background: rgba(255,255,255,.04);
+      border-radius: 50%;
+      top: -420px;
+      left: -250px;
+    }
+
+    .header h1 {
+      font-size: 42px;
+      font-weight: 700;
+      margin-bottom: 18px;
+      text-shadow: 0 5px 20px rgba(0,0,0,.35);
+      position: relative;
+      z-index: 2;
+    }
+
+    .header p {
+      max-width: 1000px;
+      line-height: 2.2;
+      position: relative;
+      z-index: 2;
+      color: rgba(255,255,255,.92);
+    }
+
+    .container {
+      width: 95%;
+      margin: auto;
+      margin-top: -35px;
+      position: relative;
+      z-index: 5;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit,minmax(210px,1fr));
+      gap: 20px;
+      margin-bottom: 35px;
+    }
+
+    .stat-card {
+      position: relative;
+      background: linear-gradient(145deg,#ffffff,#f1f5f9);
+      border-radius: 28px;
+      padding: 28px;
+      box-shadow: 0 18px 45px rgba(15,23,42,.10);
+      border: 1px solid rgba(255,255,255,.8);
+      transition: .35s;
+      overflow: hidden;
+    }
+
+    .stat-card:hover {
+      transform: translateY(-8px) scale(1.01);
+      box-shadow: 0 25px 50px rgba(15,23,42,.15);
+    }
+
+    .stat-card::after {
+      content:'';
+      position:absolute;
+      width:120px;
+      height:120px;
+      border-radius:50%;
+      background:rgba(37,99,235,.08);
+      left:-35px;
+      bottom:-35px;
+    }
+
+    .stat-title {
+      color: #64748b;
+      font-size: 14px;
+      margin-bottom: 12px;
+    }
+
+    .stat-value {
+      font-size: 38px;
+      font-weight: 700;
+      color: #0f172a;
+    }
+
+    .stat-sub {
+      margin-top: 10px;
+      font-size: 13px;
+      color: #0f766e;
+    }
+
+    .section {
+      margin-bottom: 35px;
+    }
+
+    .section-title {
+      font-size: 24px;
+      font-weight: 700;
+      margin-bottom: 18px;
+      color: #0f172a;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .charts-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit,minmax(460px,1fr));
+      gap: 24px;
+      margin-bottom: 30px;
+    }
+
+    .chart-card {
+      position: relative;
+      background: linear-gradient(145deg,#ffffff,#f8fbff);
+      border-radius: 28px;
+      padding: 28px;
+      box-shadow: 0 18px 45px rgba(15,23,42,.10);
+      border: 1px solid #dce5ef;
+      overflow:hidden;
+    }
+
+    .chart-title {
+      font-size: 18px;
+      font-weight: 700;
+      margin-bottom: 20px;
+      color: #1e293b;
+    }
+
+    canvas {
+      width: 100% !important;
+      height: 360px !important;
+    }
+
+    .analysis-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit,minmax(280px,1fr));
+      gap: 18px;
+    }
+
+    .analysis-card {
+      background: white;
+      border-radius: 22px;
+      padding: 24px;
+      box-shadow: 0 10px 25px rgba(15,23,42,.07);
+      border-right: 6px solid #2563eb;
+    }
+
+    .analysis-card h3 {
+      margin-bottom: 15px;
+      font-size: 18px;
+      color: #0f172a;
+    }
+
+    .analysis-card ul {
+      padding-right: 18px;
+      line-height: 2.2;
+      color: #475569;
+      font-size: 14px;
+    }
+
+    .risk-card {
+      border-right-color: #dc2626;
+    }
+
+    .success-card {
+      border-right-color: #16a34a;
+    }
+
+    .warning-card {
+      border-right-color: #d97706;
+    }
+
+    .footer-box {
+      background: linear-gradient(135deg,#0f172a,#1e293b);
+      color: white;
+      border-radius: 30px;
+      padding: 35px;
+      margin-top: 40px;
+      margin-bottom: 40px;
+      box-shadow: 0 15px 35px rgba(0,0,0,.18);
+    }
+
+    .footer-box h2 {
+      margin-bottom: 18px;
+      font-size: 26px;
+    }
+
+    .footer-box p {
+      line-height: 2.3;
+      color: rgba(255,255,255,.92);
+    }
+
+    @media(max-width:768px){
+      .charts-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .header h1 {
+        font-size: 26px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <h1>داشبورد مدیریتی پروژه «مسکن محرومین»</h1>
+    <p>
+      تحلیل کلان عملکرد بنیاد مسکن انقلاب اسلامی در حوزه مسکن محرومین شامل وضعیت پروژه‌ها، روند پیشرفت فیزیکی، عملکرد مالی، تحلیل استانی، وضعیت تامین زمین، ارزیابی شبکه بانکی و تحلیل ریسک‌ها و چالش‌های اجرایی.
+    </p>
+  </div>
+
+  <div class="container">
+
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-title">کل واحدهای معرفی‌شده</div>
+        <div class="stat-value">3010</div>
+        <div class="stat-sub">واحد معرفی شده به بانک‌ها</div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-title">پروژه‌های کلان بانکی</div>
+        <div class="stat-value">59</div>
+        <div class="stat-sub">پروژه معرفی شده</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-title">کل پروژه‌ها</div>
+        <div class="stat-value">311</div>
+        <div class="stat-sub">پروژه فعال در سطح کشور</div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-title">در دست اجرا</div>
+        <div class="stat-value">292</div>
+        <div class="stat-sub">93.9٪ کل پروژه‌ها</div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-title">اتمام یافته</div>
+        <div class="stat-value">12</div>
+        <div class="stat-sub">3.8٪ کل پروژه‌ها</div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-title">منابع تجهیزشده</div>
+        <div class="stat-value">1.29</div>
+        <div class="stat-sub">هزار میلیارد تومان</div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-title">عملکرد واقعی پروژه</div>
+        <div class="stat-value">456</div>
+        <div class="stat-sub">شاخص عملکرد ثبت شده</div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-title">برنامه هدف‌گذاری</div>
+        <div class="stat-value">636</div>
+        <div class="stat-sub">شاخص برنامه کلان</div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-title">انحراف از برنامه</div>
+        <div class="stat-value">28٪</div>
+        <div class="stat-sub">عقب‌ماندگی عملکرد</div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">📊 تحلیل وضعیت پروژه‌ها</div>
+
+      <div class="charts-grid">
+
+        <div class="chart-card">
+          <div class="chart-title">روند وضعیت پروژه‌ها</div>
+          <canvas id="statusBarChart"></canvas>
+        </div>
+
+        <div class="chart-card">
+          <div class="chart-title">وضعیت کلی پروژه‌ها</div>
+          <canvas id="projectsChart"></canvas>
+        </div>
+
+        <div class="chart-card">
+          <div class="chart-title">ترکیب منابع مالی پروژه</div>
+          <canvas id="financeChart"></canvas>
+        </div>
+
+      </div>
+
+      <div class="analysis-grid">
+
+        <div class="analysis-card success-card">
+          <h3>نقاط قوت</h3>
+          <ul>
+            <li>فعال بودن گسترده پروژه‌ها در سطح ملی</li>
+            <li>تجهیز بیش از 1.29 همت منابع مالی</li>
+            <li>حفظ جریان اجرایی در اکثر استان‌ها</li>
+            <li>همکاری موثر بانک مسکن در تامین تسهیلات</li>
+          </ul>
+        </div>
+
+        <div class="analysis-card risk-card">
+          <h3>نقاط ضعف و ریسک‌ها</h3>
+          <ul>
+            <li>انباشت 93.9 درصد پروژه‌ها در وضعیت اجرا</li>
+            <li>پایین بودن نرخ پروژه‌های خاتمه‌یافته</li>
+            <li>وابستگی بالا به بانک مسکن</li>
+            <li>احتمال فرسایش منابع و افزایش زمان تحویل</li>
+          </ul>
+        </div>
+
+        <div class="analysis-card warning-card">
+          <h3>پیشنهادهای مدیریتی</h3>
+          <ul>
+            <li>تمرکز بر تکمیل پروژه‌های نیمه‌تمام</li>
+            <li>توقف توسعه جبهه‌های اجرایی جدید</li>
+            <li>اولویت‌دهی به پروژه‌های بالای 70٪ پیشرفت</li>
+            <li>استقرار داشبورد هوشمند کنترل پروژه</li>
+          </ul>
+        </div>
+
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">🏗 تحلیل پیشرفت فیزیکی</div>
+
+      <div class="charts-grid">
+
+        <div class="chart-card">
+          <div class="chart-title">تحلیل پیشرفت فیزیکی مراحل اجرا</div>
+          <canvas id="radarChart"></canvas>
+        </div>
+
+        <div class="chart-card">
+          <div class="chart-title">پیشرفت مراحل اجرایی پروژه‌ها</div>
+          <canvas id="physicalChart"></canvas>
+        </div>
+
+        <div class="chart-card">
+          <div class="chart-title">مقایسه برنامه و عملکرد واقعی</div>
+          <canvas id="scheduleBarChart"></canvas>
+        </div>
+
+      </div>
+
+      <div class="analysis-grid">
+
+        <div class="analysis-card">
+          <h3>تحلیل گلوگاه اجرایی</h3>
+          <ul>
+            <li>تنها 7.26٪ پروژه‌ها به قابلیت بهره‌برداری رسیده‌اند</li>
+            <li>تمرکز پروژه‌ها در مراحل میانی ساخت</li>
+            <li>کندی تکمیل نهایی پروژه‌ها</li>
+            <li>ریسک افزایش پروژه‌های نیمه‌تمام</li>
+          </ul>
+        </div>
+
+        <div class="analysis-card risk-card">
+          <h3>آسیب‌شناسی زمانی</h3>
+          <ul>
+            <li>انحراف 28 درصدی از برنامه هدف</li>
+            <li>ضعف در کنترل پروژه و پایش زمان</li>
+            <li>احتمال افزایش هزینه تمام‌شده</li>
+            <li>عدم توازن میان منابع و برنامه اجرایی</li>
+          </ul>
+        </div>
+
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">💰 تحلیل مالی و بانکی</div>
+
+      <div class="charts-grid">
+
+        <div class="chart-card">
+          <div class="chart-title">سهم بانک‌ها از تامین مالی</div>
+          <canvas id="bankDonutChart"></canvas>
+        </div>
+
+        <div class="chart-card">
+          <div class="chart-title">عملکرد بانک‌های عامل</div>
+          <canvas id="bankChart"></canvas>
+        </div>
+
+        <div class="chart-card">
+          <div class="chart-title">مقایسه برنامه و عملکرد استانی</div>
+          <canvas id="provinceCompareChart"></canvas>
+        </div>
+
+      </div>
+
+      <div class="analysis-grid">
+
+        <div class="analysis-card success-card">
+          <h3>تحلیل تامین مالی</h3>
+          <ul>
+            <li>53.7٪ منابع از تسهیلات بانکی تامین شده</li>
+            <li>24.6٪ سهم منابع داخلی بنیاد</li>
+            <li>21.7٪ آورده متقاضیان</li>
+            <li>تداوم جریان مالی پروژه در سطح ملی</li>
+          </ul>
+        </div>
+
+        <div class="analysis-card warning-card">
+          <h3>پیشنهاد به شبکه بانکی</h3>
+          <ul>
+            <li>برگزاری جلسه ویژه با بانک‌های کم‌عملکرد</li>
+            <li>افزایش سهم بانک‌های ملت و تجارت</li>
+            <li>کاهش وابستگی به بانک مسکن</li>
+            <li>تنوع‌بخشی مدل تامین مالی</li>
+          </ul>
+        </div>
+
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">🗺 تحلیل تامین زمین و عملکرد استانی</div>
+
+      <div class="charts-grid">
+
+        <div class="chart-card">
+          <div class="chart-title">وابستگی تامین زمین</div>
+          <canvas id="dependencyChart"></canvas>
+        </div>
+
+        <div class="chart-card">
+          <div class="chart-title">ساختار تامین زمین پروژه‌ها</div>
+          <canvas id="landChart"></canvas>
+        </div>
+
+        <div class="chart-card">
+          <div class="chart-title">پروژه‌های اتمام یافته استانی</div>
+          <canvas id="completeChart"></canvas>
+        </div>
+
+      </div>
+
+      <div class="analysis-grid">
+
+        <div class="analysis-card risk-card">
+          <h3>ریسک تامین زمین</h3>
+          <ul>
+            <li>وابستگی بالا به وزارت راه و تفاهم‌نامه‌ها</li>
+            <li>سهم پایین زمین‌های مستقیم بنیاد</li>
+            <li>ریسک تاخیر در پروژه‌های آتی</li>
+            <li>ضعف بانک زمین بنیاد</li>
+          </ul>
+        </div>
+
+        <div class="analysis-card success-card">
+          <h3>استان‌های پیشتاز</h3>
+          <ul>
+            <li>خراسان جنوبی موفق‌ترین استان در تحویل پروژه</li>
+            <li>یزد دارای عملکرد مطلوب در تکمیل پروژه‌ها</li>
+            <li>فعال بودن سیستان و بلوچستان در حجم عملیات</li>
+            <li>تمرکز بالا در استان‌های هدف محرومیت‌زدایی</li>
+          </ul>
+        </div>
+
+      </div>
+    </div>
+
+    <div class="footer-box">
+      <h2>جمع‌بندی راهبردی ویژه ریاست بنیاد مسکن</h2>
+      <p>
+        پروژه «مسکن محرومین» اکنون مهم‌ترین پروژه اجتماعی بنیاد مسکن و یکی از بزرگ‌ترین برنامه‌های محرومیت‌زدایی کشور محسوب می‌شود. تحلیل داده‌ها نشان می‌دهد بنیاد در فعال‌سازی گسترده پروژه‌ها و تجهیز منابع عملکرد قابل قبولی داشته، اما ادامه موفقیت پروژه نیازمند تغییر رویکرد مدیریتی از «شروع پروژه‌های جدید» به «تکمیل هدفمند پروژه‌های موجود» است.
+        <br><br>
+        مهم‌ترین ریسک فعلی پروژه، انباشت پروژه‌های نیمه‌تمام، عقب‌ماندگی زمانی، وابستگی مالی به شبکه بانکی و فرسایش منابع اجرایی است. پیشنهاد می‌شود تمرکز مدیریتی بنیاد در ماه‌های آینده بر تکمیل پروژه‌های با پیشرفت بالا، کنترل پروژه داده‌محور، کاهش انحراف زمانی و تقویت نظام پایش استانی متمرکز شود.
+      </p>
+    </div>
+
+  </div>
+
+<script src="chart.umd.js"></script>
+<script>
+
+Chart.defaults.font.family = 'Vazirmatn';
+Chart.defaults.plugins.legend.labels.padding = 20;
+Chart.defaults.plugins.legend.labels.font = {size:13};
+Chart.defaults.plugins.tooltip.bodyFont = {size:13};
+
+new Chart(document.getElementById('statusBarChart'), {
+ type:'bar',
+ data:{
+ labels:['در اجرا','اتمام یافته','نامشخص'],
+ datasets:[{
+ data:[292,12,7],
+ backgroundColor:['#2563eb','#16a34a','#dc2626'],
+ borderRadius:12
+ }]
+ },
+ options:{
+ plugins:{
+ legend:{display:false}
+ }
+ }
+});
+
+new Chart(document.getElementById('projectsChart'), {
+  type: 'doughnut',
+  data: {
+    labels: ['در دست اجرا','اتمام یافته','نامشخص'],
+    datasets: [{
+      data: [292,12,7],
+      backgroundColor: ['#2563eb','#16a34a','#dc2626']
+    }]
+  }
+});
+
+new Chart(document.getElementById('financeChart'), {
+  type: 'pie',
+  data: {
+    labels: ['تسهیلات بانکی','منابع داخلی','آورده متقاضیان'],
+    datasets: [{
+      data: [693.3,317.5,279.9],
+      backgroundColor: ['#1d4ed8','#0f766e','#d97706']
+    }]
+  }
+});
+
+new Chart(document.getElementById('radarChart'), {
+ type:'radar',
+ data:{
+ labels:['سقف','کاشی','سفت کاری','فونداسیون','اسکلت','کف سازی','بهره برداری'],
+ datasets:[{
+ data:[14.06,13.60,12.36,11.59,10.51,9.74,7.26],
+ backgroundColor:'rgba(37,99,235,.2)',
+ borderColor:'#2563eb',
+ pointBackgroundColor:'#2563eb'
+ }]
+ }
+});
+
+new Chart(document.getElementById('physicalChart'), {
+  type: 'bar',
+  data: {
+    labels: ['سقف','کاشی','سفت کاری','فونداسیون','اسکلت','کف سازی','بهره برداری'],
+    datasets: [{
+      label: 'درصد تحقق',
+      data: [14.06,13.60,12.36,11.59,10.51,9.74,7.26],
+      backgroundColor: '#2563eb'
+    }]
+  }
+});
+
+new Chart(document.getElementById('scheduleBarChart'), {
+ type:'bar',
+ data:{
+ labels:['برنامه هدف گذاری شده','عملکرد واقعی'],
+ datasets:[{
+ label:'شاخص عملکرد',
+ data:[636.49,456.73],
+ backgroundColor:['#2563eb','#dc2626'],
+ borderRadius:16,
+ barThickness:90
+ }]
+ },
+ options:{
+ plugins:{
+ legend:{display:false}
+ }
+ }
+});
+
+new Chart(document.getElementById('bankDonutChart'), {
+ type:'doughnut',
+ data:{
+ labels:['بانک مسکن','صادرات','ملی','کشاورزی','تجارت','ملت'],
+ datasets:[{
+ data:[1674,597,574,65,60,40],
+ backgroundColor:['#2563eb','#0f766e','#d97706','#16a34a','#7c3aed','#dc2626']
+ }]
+ }
+});
+
+new Chart(document.getElementById('bankChart'), {
+  type: 'bar',
+  data: {
+    labels: ['مسکن','صادرات','ملی','کشاورزی','تجارت','ملت'],
+    datasets: [{
+      data: [1674,597,574,65,60,40],
+      backgroundColor: ['#1d4ed8','#0f766e','#d97706','#16a34a','#7c3aed','#dc2626']
+    }]
+  }
+});
+
+new Chart(document.getElementById('provinceCompareChart'), {
+ type:'bar',
+ data:{
+ labels:['سیستان و بلوچستان','خراسان جنوبی','خراسان رضوی','آذربایجان غربی'],
+ datasets:[
+ {
+ label:'برنامه',
+ data:[30,30,28,24],
+ backgroundColor:'#2563eb',
+ borderRadius:10
+ },
+ {
+ label:'عملکرد واقعی',
+ data:[26,26,24,22],
+ backgroundColor:'#16a34a',
+ borderRadius:10
+ }
+ ]
+ },
+ options:{
+ responsive:true,
+ scales:{
+ x:{stacked:false},
+ y:{beginAtZero:true}
+ }
+ }
+});
+
+new Chart(document.getElementById('dependencyChart'), {
+ type:'bar',
+ data:{
+ labels:['وابسته به تفاهم نامه','وابسته به راه و شهرسازی','زمین مستقیم بنیاد'],
+ datasets:[{
+ data:[305,119,5],
+ backgroundColor:['#2563eb','#d97706','#16a34a'],
+ borderRadius:12
+ }]
+ },
+ options:{
+ plugins:{legend:{display:false}}
+ }
+});
+
+new Chart(document.getElementById('landChart'), {
+  type: 'pie',
+  data: {
+    labels: ['تفاهم‌نامه عمومی','50 هزار واحدی','راه و شهرسازی','ماکو','بنیاد مسکن'],
+    datasets: [{
+      data: [154,151,119,14,5],
+      backgroundColor: ['#2563eb','#0f766e','#d97706','#dc2626','#7c3aed']
+    }]
+  }
+});
+
+new Chart(document.getElementById('completeChart'), {
+  type: 'bar',
+  data: {
+    labels: ['خراسان جنوبی','یزد'],
+    datasets: [{
+      data: [5,2],
+      backgroundColor: ['#16a34a','#2563eb']
+    }]
+  }
+});
+
+</script>
+</body>
+</html>

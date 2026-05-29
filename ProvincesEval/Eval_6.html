@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>کارنامه جامع ارزیابی عملکرد و پایش کیفی مدیریت استان‌ها</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        @import url('https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css');
+
+        :root {
+            --bg-main: #f8fafc;
+            --bg-container: #ffffff;
+            --border-color: #cbd5e1;
+            --text-main: #0f172a;
+            --text-muted: #475569;
+            --accent-color: #0284c7;
+            --accent-light: #e0f2fe;
+            --success-color: #16a34a;
+            --warning-color: #ea580c;
+            --danger-color: #dc2626;
+            --idx-color-1: #0284c7;
+            --idx-color-2: #16a34a;
+            --idx-color-3: #7c3aed;
+            --idx-color-4: #ea580c;
+            --idx-color-5: #0d9488;
+            --idx-color-6: #db2777;
+            --idx-color-7: #4f46e5;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Vazirmatn', sans-serif;
+        }
+
+        body {
+            background: var(--bg-main);
+            color: var(--text-main);
+            padding: 24px;
+            line-height: 1.7;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1440px;
+            margin: auto;
+        }
+
+        header {
+            background: #fff;
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+            margin-bottom: 25px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.05);
+        }
+
+        header h1 {
+            font-size: 1.5rem;
+            font-weight: 900;
+        }
+
+        .meta-info {
+            background: var(--accent-light);
+            color: var(--accent-color);
+            padding: 8px 18px;
+            border-radius: 30px;
+            font-weight: 700;
+        }
+
+        .kpi-wrapper {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .kpi-card {
+            background: #fff;
+            padding: 20px;
+            border-radius: 14px;
+            border: 1px solid var(--border-color);
+        }
+
+        .kpi-card-title {
+            font-size: .85rem;
+            color: var(--text-muted);
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+
+        .kpi-card-value {
+            font-size: 1.45rem;
+            font-weight: 900;
+            margin-bottom: 10px;
+        }
+
+        .kpi-card-formula {
+            font-size: .75rem;
+            padding: 8px;
+            background: #f8fafc;
+            border-radius: 8px;
+            border: 1px solid #e2e8f0;
+        }
+
+        .charts-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+            margin-bottom: 35px;
+        }
+
+        .chart-card {
+            background: #fff;
+            padding: 24px;
+            border-radius: 16px;
+            border: 1px solid var(--border-color);
+        }
+
+        .chart-card h3 {
+            margin-bottom: 18px;
+            padding-right: 10px;
+            border-right: 4px solid var(--accent-color);
+        }
+
+        .chart-container {
+            height: 300px;
+            position: relative;
+        }
+
+        .section-main-title {
+            margin: 40px 0 24px;
+            text-align: center;
+            font-size: 1.5rem;
+            font-weight: 900;
+            padding-bottom: 12px;
+            border-bottom: 3px double #cbd5e1;
+        }
+
+        .provinces-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 24px;
+        }
+
+        .province-card {
+            background: #fff;
+            padding: 24px;
+            border-radius: 16px;
+            border: 1px solid var(--border-color);
+            transition: .2s;
+        }
+
+        .province-card:hover {
+            transform: translateY(-4px);
+        }
+
+        .province-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 18px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .province-title {
+            font-size: 1.2rem;
+            font-weight: 900;
+        }
+
+        .province-rank {
+            padding: 5px 12px;
+            border-radius: 12px;
+            background: var(--accent-light);
+            color: var(--accent-color);
+            font-size: .8rem;
+            font-weight: 700;
+        }
+
+        .metric-row {
+            margin-bottom: 15px;
+            padding: 8px;
+            cursor: pointer;
+            border-radius: 10px;
+        }
+
+        .metric-row:hover {
+            background: #f1f5f9;
+        }
+
+        .metric-info {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 6px;
+            font-size: .88rem;
+        }
+
+        .metric-name {
+            font-weight: 700;
+        }
+
+        .metric-value {
+            font-weight: 900;
+        }
+
+        .progress-bar-bg {
+            height: 8px;
+            background: #e2e8f0;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            border-radius: 4px;
+            transition: width .5s;
+        }
+
+        .qualitative-panel {
+            margin-top: 20px;
+            padding-top: 16px;
+            border-top: 1px dashed #cbd5e1;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .qualitative-box {
+            padding: 10px;
+            border-radius: 10px;
+            font-size: .82rem;
+            line-height: 1.7;
+        }
+
+        .strength {
+            background: #f0fdf4;
+            color: #166534;
+            border-right: 4px solid #22c55e;
+        }
+
+        .weakness {
+            background: #fef2f2;
+            color: #991b1b;
+            border-right: 4px solid #ef4444;
+        }
+
+        .suggestion {
+            background: #eff6ff;
+            color: #075985;
+            border-right: 4px solid #0284c7;
+        }
+
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: none;
+            justify-content: center;
+            align-items: center;
+            background: rgba(15, 23, 42, 0.45);
+            z-index: 999;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal-content {
+            width: 100%;
+            max-width: 680px;
+            background: #fff;
+            padding: 28px;
+            border-radius: 20px;
+            border: 2px solid var(--accent-color);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            padding-bottom: 12px;
+            border-bottom: 2px solid var(--accent-light);
+        }
+
+        .close-btn {
+            width: 38px;
+            height: 38px;
+            border: none;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 20px;
+        }
+
+        .modal-badge {
+            font-size: 2rem;
+            font-weight: 900;
+            text-align: center;
+            margin-bottom: 16px;
+            color: var(--accent-color);
+        }
+
+        .modal-field {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px;
+            background: #f8fafc;
+            border-radius: 10px;
+            margin-bottom: 10px;
+        }
+
+        .formula-box {
+            background: #f0fdf4;
+            padding: 15px;
+            border-radius: 10px;
+            line-height: 1.8;
+        }
+
+        @media(max-width: 1200px) {
+            .provinces-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+            .kpi-wrapper {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        @media(max-width: 768px) {
+            .provinces-grid {
+                grid-template-columns: 1fr;
+            }
+            .kpi-wrapper {
+                grid-template-columns: 1fr;
+            }
+            .charts-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+        <header>
+            <h1>سامانه هوشمند ارزیابی و پایش عملکرد استانی بنیاد مسکن</h1>
+            <div class="meta-info">دوره ارزیابی: عملکرد تجمعی تا اردیبهشت ۱۴۰۵</div>
+        </header>
+
+        <div class="kpi-wrapper">
+            <div class="kpi-card">
+                <div class="kpi-card-title">متقاضیان واجد شرایط نهایی نهضت ملی</div>
+                <div class="kpi-card-value">۳۱۲,۶۶۸ واحد</div>
+                <div class="kpi-card-formula">مبنای گزارش: مسکن و عمران شهری</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-card-title">زمین تامین شده نهضت ملی</div>
+                <div class="kpi-card-value">۲۹۳,۸۶۲ واحد</div>
+                <div class="kpi-card-formula">اراضی تخصیصی بنیاد</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-card-title">نرخ برخورداری سند روستایی کشور</div>
+                <div class="kpi-card-value">۷۹٪</div>
+                <div class="kpi-card-formula">۳,۹۷۵,۲۰۵ از ۵,۰۲۰,۵۰۲</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-card-title">واحدهای مقاوم روستایی کشور</div>
+                <div class="kpi-card-value">۳,۰۸۲,۰۰۰</div>
+                <div class="kpi-card-formula">سهم مقاوم سازی: ۵۷٪</div>
+            </div>
+        </div>
+
+        <div class="charts-grid">
+            <div class="chart-card">
+                <h3>فرآیند نوسازی مسکن روستایی</h3>
+                <div class="chart-container">
+                    <canvas id="chartTashilat"></canvas>
+                </div>
+            </div>
+            <div class="chart-card">
+                <h3>مسکن محرومین روستایی</h3>
+                <div class="chart-container">
+                    <canvas id="chartMahrumin"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <div class="section-main-title">کارنامه جامع ارزیابی عملکرد و پایش کیفی مدیریت استان‌ها</div>
+        <div id="provincesGrid" class="provinces-grid"></div>
+    </div>
+
+    <div id="metricModal" class="modal-overlay">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modalTitle">عنوان شاخص</h2>
+                <button class="close-btn" onclick="closeModal()">×</button>
+            </div>
+            <div id="modalBadge" class="modal-badge">۰٪</div>
+            <div class="modal-field">
+                <strong>استان</strong>
+                <span id="modalProvince">-</span>
+            </div>
+            <div class="modal-field">
+                <strong>معاونت</strong>
+                <span id="modalDeputy">-</span>
+            </div>
+            <div class="modal-field">
+                <strong>مستندات</strong>
+                <span id="modalSource">-</span>
+            </div>
+            <div class="formula-box">
+                <div style="font-weight: 900; margin-bottom: 8px;">فرمول محاسبه</div>
+                <div id="modalFormula">-</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /* ======================
+        توابع پایه
+        ====================== */
+        function normalizePercent(v) {
+            if (!v) return 0;
+            let x = String(v)
+                .replace('٪', '')
+                .replace('%', '')
+                .replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d))
+                .trim();
+            x = parseFloat(x);
+            if (isNaN(x)) return 0;
+            if (x < 0) return 0;
+            if (x > 100) return 100;
+            return x;
+        }
+
+        /* ======================
+        مراجع PDF
+        ====================== */
+        const provinceDocs = {
+            "ایلام": "معاونت توسعه و عمران روستایی - صفحات ۷ تا ۱۰",
+            "خوزستان": "معاونت توسعه و عمران روستایی - صفحات ۱۲ تا ۱۵",
+            "کردستان": "معاونت توسعه و عمران روستایی - صفحات ۱۷ تا ۲۰",
+            "کرمانشاه": "معاونت توسعه و عمران روستایی - صفحات ۲۲ تا ۲۵",
+            "لرستان": "معاونت توسعه و عمران روستایی - صفحات ۲۷ تا ۳۰",
+            "همدان": "معاونت توسعه و عمران روستایی - صفحات ۳۲ تا ۳۵"
+        };
+
+        /* ======================
+        گزارش کیفی
+        ====================== */
+        const dbQualitativeReport = {
+            "ایلام": {
+                strengths: `رشد مناسب در اجرای تسهیلات روستایی و پیگیری مقاوم سازی`,
+                weaknesses: `کندی در پروژه‌های محرومین و سهم پایین پیشرفت فیزیکی`,
+                suggestion: `افزایش جذب تسهیلات و تمرکز بر پروژه‌های انتقالی`
+            },
+            "خوزستان": {
+                strengths: `ظرفیت بالا در اجرا و پوشش مناسب طرح‌ها`,
+                weaknesses: `تفاوت زیاد بین معرفی بانکی و انعقاد قرارداد`,
+                suggestion: `افزایش سرعت انعقاد و پایش ماهانه`
+            },
+            "کردستان": {
+                strengths: `رشد مناسب در پیشرفت فیزیکی پروژه‌ها`,
+                weaknesses: `کاهش نرخ معرفی به بانک`,
+                suggestion: `تقویت شبکه جذب متقاضیان`
+            },
+            "کرمانشاه": {
+                strengths: `عملکرد مطلوب در مسکن محرومین`,
+                weaknesses: `تفاوت استانی در شاخص‌ها`,
+                suggestion: `تمرکز بر یکپارچه سازی عملکرد`
+            },
+            "لرستان": {
+                strengths: `کنترل مناسب پروژه‌های فعال`,
+                weaknesses: `فاقد پروژه انتقالی و شروع اجرایی جدید`,
+                suggestion: `تعریف پروژه‌های جدید محرومین`
+            },
+            "همدان": {
+                strengths: `پیشرفت خوب در قراردادها`,
+                weaknesses: `افت نسبی در پیشرفت فیزیکی`,
+                suggestion: `تقویت نظارت اجرایی`
+            }
+        };
+
+        /* ======================
+        استان‌ها
+        ====================== */
+        const provincesList = [
+            { name: "ایلام", rank: "رتبه ۱" },
+            { name: "خوزستان", rank: "رتبه ۲" },
+            { name: "کردستان", rank: "رتبه ۳" },
+            { name: "کرمانشاه", rank: "رتبه ۴" },
+            { name: "لرستان", rank: "رتبه ۵" },
+            { name: "همدان", rank: "رتبه ۶" }
+        ];
+
+        /* ======================
+        شاخص‌ها
+        ====================== */
+        const dbMetricsCalculation = {
+            "ایلام": [
+                { title: "معرفی به بانک", val: "۸۹٪", deputy: "بازسازی و مسکن روستایی", src: provinceDocs["ایلام"], formula: "معرفی شدگان ÷ سهمیه" },
+                { title: "انعقاد قرارداد", val: "۷۴٪", deputy: "بازسازی و مسکن روستایی", src: provinceDocs["ایلام"], formula: "قرارداد ÷ معرفی" },
+                { title: "پیشرفت فیزیکی", val: "۶۱٪", deputy: "بازسازی و مسکن روستایی", src: provinceDocs["ایلام"], formula: "پیشرفت اجرا" },
+                { title: "مسکن محرومین", val: "۲۶٪", deputy: "مسکن و عمران شهری", src: provinceDocs["ایلام"], formula: "عملکرد ÷ سهمیه" }
+            ],
+            "خوزستان": [
+                { title: "معرفی به بانک", val: "۸۱٪", deputy: "بازسازی", src: provinceDocs["خوزستان"], formula: "عملکرد بانکی" },
+                { title: "انعقاد قرارداد", val: "۶۹٪", deputy: "بازسازی", src: provinceDocs["خوزستان"], formula: "قراردادها" },
+                { title: "پیشرفت فیزیکی", val: "۶۸٪", deputy: "بازسازی", src: provinceDocs["خوزستان"], formula: "پیشرفت" },
+                { title: "مسکن محرومین", val: "۵۱٪", deputy: "شهری", src: provinceDocs["خوزستان"], formula: "پروژه فعال" }
+            ],
+            "کردستان": [
+                { title: "معرفی به بانک", val: "۶۴٪", deputy: "بازسازی", src: provinceDocs["کردستان"], formula: "نرخ تحقق" },
+                { title: "انعقاد قرارداد", val: "۶۰٪", deputy: "بازسازی", src: provinceDocs["کردستان"], formula: "عملکرد" },
+                { title: "پیشرفت فیزیکی", val: "۸۱٪", deputy: "بازسازی", src: provinceDocs["کردستان"], formula: "پیشرفت" },
+                { title: "مسکن محرومین", val: "۶۴٪", deputy: "شهری", src: provinceDocs["کردستان"], formula: "واحدها" }
+            ]
+        };
+
+        Object.assign(dbMetricsCalculation, {
+            "کرمانشاه": [
+                { title: "معرفی به بانک", val: "۸۲٪", deputy: "بازسازی", src: provinceDocs["کرمانشاه"], formula: "معرفی ÷ سهمیه" },
+                { title: "انعقاد قرارداد", val: "۷۸٪", deputy: "بازسازی", src: provinceDocs["کرمانشاه"], formula: "قرارداد ÷ معرفی" },
+                { title: "پیشرفت فیزیکی", val: "۷۸٪", deputy: "بازسازی", src: provinceDocs["کرمانشاه"], formula: "پیشرفت اجرا" },
+                { title: "مسکن محرومین", val: "۴۲٪", deputy: "عمران شهری", src: provinceDocs["کرمانشاه"], formula: "واحدهای فعال" }
+            ],
+            "لرستان": [
+                { title: "معرفی به بانک", val: "۶۴٪", deputy: "بازسازی", src: provinceDocs["لرستان"], formula: "معرفی ÷ سهمیه" },
+                { title: "انعقاد قرارداد", val: "۶۲٪", deputy: "بازسازی", src: provinceDocs["لرستان"], formula: "قرارداد" },
+                { title: "پیشرفت فیزیکی", val: "۶۹٪", deputy: "بازسازی", src: provinceDocs["لرستان"], formula: "پیشرفت" },
+                { title: "مسکن محرومین", val: "۰٪", deputy: "شهری", src: provinceDocs["لرستان"], formula: "فاقد پروژه انتقالی و شروع اجرایی جدید" }
+            ],
+            "همدان": [
+                { title: "معرفی به بانک", val: "۵۵٪", deputy: "بازسازی", src: provinceDocs["همدان"], formula: "عملکرد بانکی" },
+                { title: "انعقاد قرارداد", val: "۷۹٪", deputy: "بازسازی", src: provinceDocs["همدان"], formula: "قرارداد" },
+                { title: "پیشرفت فیزیکی", val: "۷۸٪", deputy: "بازسازی", src: provinceDocs["همدان"], formula: "پیشرفت" },
+                { title: "مسکن محرومین", val: "۴۹٪", deputy: "شهری", src: provinceDocs["همدان"], formula: "واحد فعال" }
+            ]
+        });
+
+        /* ======================
+        رندر استان‌ها
+        ====================== */
+        function renderProvinceCards() {
+            const container = document.getElementById("provincesGrid");
+            container.innerHTML = "";
+            const idxColors = [
+                "var(--idx-color-1)",
+                "var(--idx-color-2)",
+                "var(--idx-color-3)",
+                "var(--idx-color-4)"
+            ];
+
+            provincesList.forEach(prov => {
+                let html = `
+                <div class="province-card">
+                    <div class="province-header">
+                        <span class="province-title">${prov.name}</span>
+                        <span class="province-rank">${prov.rank}</span>
+                    </div>
+                `;
+
+                dbMetricsCalculation[prov.name].forEach((m, idx) => {
+                    const p = normalizePercent(m.val);
+                    html += `
+                    <div class="metric-row" onclick="openMetricModal('${prov.name}', ${idx})">
+                        <div class="metric-info">
+                            <span class="metric-name">${m.title}</span>
+                            <span class="metric-value">${m.val}</span>
+                        </div>
+                        <div class="progress-bar-bg">
+                            <div class="progress-bar-fill" style="width:${p}%; min-width: ${p > 0 ? '8px' : '0'}; background: ${idxColors[idx]};"></div>
+                        </div>
+                    </div>
+                    `;
+                });
+
+                html += `
+                    <div class="qualitative-panel">
+                        <div class="qualitative-box strength">${dbQualitativeReport[prov.name].strengths}</div>
+                        <div class="qualitative-box weakness">${dbQualitativeReport[prov.name].weaknesses}</div>
+                        <div class="qualitative-box suggestion">${dbQualitativeReport[prov.name].suggestion}</div>
+                    </div>
+                </div>
+                `;
+                container.innerHTML += html;
+            });
+        }
+
+        /* ======================
+        Popup
+        ====================== */
+        function openMetricModal(province, idx) {
+            const m = dbMetricsCalculation[province][idx];
+            document.getElementById("modalTitle").innerText = m.title;
+            document.getElementById("modalBadge").innerText = m.val;
+            document.getElementById("modalProvince").innerText = province;
+            document.getElementById("modalDeputy").innerText = m.deputy;
+            document.getElementById("modalSource").innerText = m.src;
+            document.getElementById("modalFormula").innerText = m.formula;
+            document.getElementById("metricModal").classList.add("active");
+        }
+
+        function closeModal() {
+            document.getElementById("metricModal").classList.remove("active");
+        }
+
+        /* ======================
+        نمودارها
+        ====================== */
+        window.onload = function () {
+            renderProvinceCards();
+
+            new Chart(
+                document.getElementById("chartTashilat"),
+                {
+                    type: "bar",
+                    data: {
+                        labels: ["ایلام", "خوزستان", "کردستان", "کرمانشاه", "لرستان", "همدان"],
+                        datasets: [
+                            { label: "معرفی به بانک", data: [89, 81, 64, 82, 64, 55], backgroundColor: 'rgba(2, 132, 199, 0.7)' },
+                            { label: "انعقاد قرارداد", data: [74, 69, 60, 78, 62, 79], backgroundColor: 'rgba(22, 163, 74, 0.7)' },
+                            { label: "پیشرفت فیزیکی", data: [61, 68, 81, 78, 69, 78], backgroundColor: 'rgba(124, 58, 237, 0.7)' }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: { y: { max: 100, beginAtZero: true } }
+                    }
+                }
+            );
+
+            new Chart(
+                document.getElementById("chartMahrumin"),
+                {
+                    type: "bar",
+                    data: {
+                        labels: ["ایلام", "خوزستان", "کردستان", "کرمانشاه", "لرستان", "همدان"],
+                        datasets: [{ label: "مسکن محرومین", data: [26, 51, 64, 42, 0, 49], backgroundColor: 'rgba(234, 88, 12, 0.7)' }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: { y: { max: 100, beginAtZero: true } }
+                    }
+                }
+            );
+        };
+    </script>
+</body>
+</html>

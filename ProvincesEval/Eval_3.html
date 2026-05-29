@@ -1,0 +1,954 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>داشبورد ارزیابی راهبردی بنیاد مسکن انقلاب اسلامی</title>
+    <style>
+        /* پیاده‌سازی بومی فونت وزیرمتن آفلاین */
+        @font-face {
+            font-family: 'Vazirmatn';
+            src: url('./Vazirmatn.woff2') format('woff2');
+            font-weight: normal;
+            font-style: normal;
+        }
+        
+        /* پالت رنگی جدید تم روشن مدیریتی با کنتراست بالا */
+        :root {
+            --bg-primary: #f8fafc;
+            --bg-secondary: #ffffff;
+            --text-main: #0f172a;
+            --text-muted: #475569;
+            --accent-navy: #1e3a8a;
+            --accent-gold: #b45309;
+            --accent-blue: #0284c7;
+            --border-color: #cbd5e1;
+            --card-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -2px rgba(0, 0, 0, 0.05);
+            --card-shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.08), 0 4px 6px -4px rgba(0, 0, 0, 0.08);
+            --status-success: #059669;
+            --status-warning: #d97706;
+            --status-danger: #dc2626;
+        }
+
+        * {
+            box-shadow: none;
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Vazirmatn', Tahoma, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-primary);
+            color: var(--text-main);
+            padding: 24px;
+            line-height: 1.6;
+        }
+
+        /* بنر تم روشن ستادی */
+        .executive-banner {
+            background: linear-gradient(135deg, #1e3a8a 0%, #0f172a 100%);
+            border: 2px solid var(--accent-gold);
+            border-radius: 16px;
+            padding: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 32px;
+            box-shadow: var(--card-shadow-lg);
+            color: #ffffff;
+        }
+
+        .banner-title h1 {
+            font-size: 24px;
+            color: #fef08a;
+            font-weight: 800;
+            margin-bottom: 8px;
+        }
+
+        .banner-title p {
+            color: #cbd5e1;
+            font-size: 14px;
+        }
+
+        .banner-meta {
+            text-align: left;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 12px 20px;
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        /* بخش کارت‌های KPI */
+        .kpi-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 20px;
+            margin-bottom: 32px;
+        }
+
+        .kpi-card {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: var(--card-shadow);
+            transition: all 0.3s ease;
+        }
+
+        .kpi-card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--card-shadow-lg);
+            border-color: var(--accent-blue);
+        }
+
+        .kpi-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .kpi-title {
+            font-size: 13px;
+            color: var(--text-muted);
+            font-weight: 700;
+        }
+
+        .kpi-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .kpi-value {
+            font-size: 22px;
+            font-weight: 800;
+            margin-bottom: 6px;
+            color: var(--accent-navy);
+        }
+
+        .kpi-desc {
+            font-size: 11px;
+            color: var(--text-muted);
+            border-top: 1px solid #e2e8f0;
+            padding-top: 6px;
+        }
+
+        /* بخش کانتینر چارت‌ها و رفع مشکل کشیدگی */
+        .charts-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+            margin-bottom: 32px;
+        }
+
+        @media (max-width: 1024px) {
+            .charts-grid { grid-template-columns: 1fr; }
+        }
+
+        .chart-container-box {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: var(--card-shadow);
+        }
+
+        .chart-header-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--accent-navy);
+            margin-bottom: 20px;
+            border-bottom: 2px solid #e2e8f0;
+            padding-bottom: 8px;
+        }
+
+        /* کلاس بحرانی جهت جلوگیری از دفرمه شدن و کش آمدن نمودارها */
+        .chart-wrapper {
+            position: relative;
+            width: 100%;
+            height: 340px; 
+        }
+
+        /* ساختار کارت‌های ارزیابی استانی با آیکون‌های تصویری جدید */
+        .provinces-section-title {
+            font-size: 20px;
+            font-weight: 800;
+            color: var(--accent-navy);
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .provinces-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+        }
+
+        @media (max-width: 968px) {
+            .provinces-grid { grid-template-columns: 1fr; }
+        }
+
+        .province-card {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: var(--card-shadow);
+        }
+
+        .province-main-header {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 20px;
+            border-bottom: 1px solid #e2e8f0;
+            padding-bottom: 12px;
+        }
+
+        /* کلاس بهینه‌شده برای نمایش بدون دفرمه فایل‌های PNG استانی */
+        .province-badge-icon {
+            width: 58px;
+            height: 58px;
+            background: #f8fafc;
+            border: 2px solid var(--accent-blue);
+            border-radius: 12px;
+            object-fit: contain;
+            padding: 4px;
+        }
+
+        .province-name-title {
+            font-size: 18px;
+            font-weight: 800;
+            color: var(--accent-navy);
+        }
+
+        /* لیست ۷ شاخص ارزیابی اصلی */
+        .metrics-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .metric-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 13px;
+        }
+
+        .metric-label {
+            color: #334155;
+            font-weight: 500;
+        }
+
+        .metric-progress-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            width: 50%;
+        }
+
+        .metric-progress-bar {
+            flex-grow: 1;
+            height: 10px;
+            background: #e2e8f0;
+            border-radius: 6px;
+            overflow: hidden;
+        }
+
+        .metric-progress-fill {
+            height: 100%;
+            border-radius: 6px;
+        }
+
+        .metric-val {
+            font-weight: 700;
+            width: 35px;
+            text-align: left;
+            color: var(--text-main);
+        }
+
+        /* بخش تحلیل کیفی تفصیلی سه گانه */
+        .qualitative-analysis {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-top: 16px;
+            border-top: 1px dashed #cbd5e1;
+            padding-top: 16px;
+        }
+
+        .analysis-box {
+            padding: 12px 16px;
+            border-radius: 8px;
+            font-size: 13px;
+            line-height: 1.7;
+        }
+
+        .analysis-box-title {
+            font-weight: 800;
+            margin-bottom: 4px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .strength-box {
+            background: #f0fdf4;
+            border-right: 4px solid var(--status-success);
+            color: #166534;
+        }
+        .strength-box .analysis-box-title { color: var(--status-success); }
+
+        .weakness-box {
+            background: #fef2f2;
+            border-right: 4px solid var(--status-danger);
+            color: #991b1b;
+        }
+        .weakness-box .analysis-box-title { color: var(--status-danger); }
+
+        .proposal-box {
+            background: #fffbeb;
+            border-right: 4px solid var(--status-warning);
+            color: #92400e;
+        }
+        .proposal-box .analysis-box-title { color: var(--status-warning); }
+
+        /* پانویس مستندات مرجع */
+        .source-footer {
+            margin-top: 12px;
+            font-size: 11px;
+            color: var(--text-muted);
+            text-align: left;
+            font-style: italic;
+            border-top: 1px solid #f1f5f9;
+            padding-top: 6px;
+        }
+    </style>
+    <script src="./chart.js"></script>
+</head>
+<body>
+
+    <div class="executive-banner">
+        <div class="banner-title">
+            <h1>سامانه ارزیابی راهبردی عملکرد دوره‌ای سال ۱۴۰۵</h1>
+            <p>گزارش تجمعی حوزه‌های بازسازی، مسکن روستایی و مسکن محرومین • ویژه مقام عالی ریاست بنیاد مسکن انقلاب اسلامی</p>
+        </div>
+        <div class="banner-meta">
+            <div>حوزه ارزیابی: <strong>۶ استان غرب کشور</strong></div>
+            <div style="color: #fef08a; font-size: 12px; margin-top: 4px; font-weight: bold;">مبنا: تفاهم‌نامه‌ها و اسناد فرادستی معاونت‌ها</div>
+        </div>
+    </div>
+
+    <div class="kpi-container">
+        <div class="kpi-card" style="border-right: 4px solid var(--status-danger);">
+            <div class="kpi-header">
+                <span class="kpi-title">پایش ریسک برنامه‌ای</span>
+                <div class="kpi-icon" style="background: #fef2f2; color: var(--status-danger);">
+                    <svg width="20" height="20" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd"></path></svg>
+                </div>
+            </div>
+            <div class="kpi-value">۲ استان در وضعیت ریسک</div>
+            <div class="kpi-desc">انحراف برنامه شدید در استان‌های کردستان (انعقاد قرارداد بانکی ۴۱٪) و لرستان (مسکن محرومین)</div>
+        </div>
+
+        <div class="kpi-card" style="border-right: 4px solid var(--accent-blue);">
+            <div class="kpi-header">
+                <span class="kpi-title">تخصیص اعتبارات استانی</span>
+                <div class="kpi-icon" style="background: #f0f9ff; color: var(--accent-blue);">
+                    <svg width="20" height="20" fill="currentColor" viewBox="0 0 20 20"><path d="M8.433 7.418c.554-.589 1.448-.589 2.002 0l.207.22 1.217-1.214-.207-.22a3.717 3.717 0 00-5.304 0 3.511 3.511 0 000 5.112l5.304 5.642 1.217-1.214-5.304-5.642a1.511 1.511 0 010-2.202z"></path><path d="M11.567 12.582a1.511 1.511 0 01-2.002 0l-.206-.22-1.218 1.214.206.22a3.717 3.717 0 005.304 0 3.511 3.511 0 000-5.112l-5.304-5.642-1.217 1.214 5.304 5.642a1.511 1.511 0 010 2.202z"></path></svg>
+                </div>
+            </div>
+            <div class="kpi-value">۶۱.۵٪ میانگین جذب منطقه</div>
+            <div class="kpi-desc">میزان موفقیت در تبدیل سهمیه‌های ابلاغی تسهیلات به پرونده‌های دارای قرارداد معتبر بانکی</div>
+        </div>
+
+        <div class="kpi-card" style="border-right: 4px solid var(--status-success);">
+            <div class="kpi-header">
+                <span class="kpi-title">میانگین مقاوم‌سازی روستایی</span>
+                <div class="kpi-icon" style="background: #e6f4ea; color: var(--status-success);">
+                    <svg width="20" height="20" fill="currentColor" viewBox="0 0 20 20"><path d="M10.707 2.293a1 1 0 00-1.414 0l-7 7a1 1 0 001.414 1.414L4 10.414V17a1 1 0 001 1h2a1 1 0 001-1v-2a1 1 0 011-1h2a1 1 0 011 1v2a1 1 0 001 1h2a1 1 0 001-1v-6.586l.293.293a1 1 0 001.414-1.414l-7-7z"></path></svg>
+                </div>
+            </div>
+            <div class="kpi-value">۶۲.۵٪ خانوار منطقه</div>
+            <div class="kpi-desc">شاخص کلان پایداری مسکن روستایی در منطقه تحت پایش؛ بالاتر از میانگین ۵۷ درصدی کشور</div>
+        </div>
+    </div>
+
+    <div class="charts-grid">
+        <div class="chart-container-box">
+            <div class="chart-header-title">مقایسه عملکرد فرآیند نوسازی مسکن روستایی در ۶ استان غرب کشور</div>
+            <div class="chart-wrapper">
+                <canvas id="barChartProvinces"></canvas>
+            </div>
+        </div>
+
+        <div class="chart-container-box">
+            <div class="chart-header-title">نرخ تحقق تعهدات مسکن محرومین روستایی بنیادساخت (تفاهم‌نامه‌ها)</div>
+            <div class="chart-wrapper">
+                <canvas id="mمحرومینChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <div class="provinces-section-title">
+        <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path></svg>
+        کارنامه جامع ارزیابی عملکرد و پایش کیفی مدیریت استان‌ها
+    </div>
+
+    <div class="provinces-grid">
+
+        <div class="province-card">
+            <div class="province-main-header">
+                <img src="./Ilam.png" class="province-badge-icon" alt="ایلام">
+                <div class="province-name-title">استان ایلام</div>
+            </div>
+            <div class="metrics-list">
+                <div class="metric-row">
+                    <span class="metric-label">۱. تحقق برنامه مصوب عمران روستایی</span>
+                    <div class="metric-progress-wrapper">
+                        <div class="metric-progress-bar"><div class="metric-progress-fill" style="width: 78%; background: var(--accent-blue);"></div></div>
+                        <span class="metric-val">۷۸٪</span>
+                    </div>
+                </div>
+                <div class="metric-row">
+                    <span class="metric-label">۲. پیشرفت فیزیکی نهایی پروژه‌ها</span>
+                    <div class="metric-progress-wrapper">
+                        <div class="metric-progress-bar"><div class="metric-progress-fill" style="width: 61%; background: var(--status-warning);"></div></div>
+                        <span class="metric-val">۶۱٪</span>
+                    </div>
+                </div>
+                <div class="metric-row">
+                    <span class="metric-label">۳. درصد معرفی سهمیه به بانک‌های عامل</span>
+                    <div class="metric-progress-wrapper">
+                        <div class="metric-progress-bar"><div class="metric-progress-fill" style="width: 89%; background: var(--status-success);"></div></div>
+                        <span class="metric-val">۸۹٪</span>
+                    </div>
+                </div>
+                <div class="metric-row">
+                    <span class="metric-label">۴. نرخ انعقاد قرارداد تسهیلات بانکی</span>
+                    <div class="metric-progress-wrapper">
+                        <div class="metric-progress-bar"><div class="metric-progress-fill" style="width: 68%; background: var(--accent-blue);"></div></div>
+                        <span class="metric-val">۶۸٪</span>
+                    </div>
+                </div>
+                <div class="metric-row">
+                    <span class="metric-label">۵. شاخص پدیداری و مسکن مقاوم روستایی</span>
+                    <div class="metric-progress-wrapper">
+                        <div class="metric-progress-bar"><div class="metric-progress-fill" style="width: 68%; background: var(--status-success);"></div></div>
+                        <span class="metric-val">۶۸٪</span>
+                    </div>
+                </div>
+                <div class="metric-row">
+                    <span class="metric-label">۶. عملکرد مسکن محرومین (بنیادساخت)</span>
+                    <div class="metric-progress-wrapper">
+                        <div class="metric-progress-bar"><div class="metric-progress-fill" style="width: 26%; background: var(--status-danger);"></div></div>
+                        <span class="metric-val">۲۶٪</span>
+                    </div>
+                </div>
+                <div class="metric-row">
+                    <span class="metric-label">۷. کارایی جذب منابع و اعتبارات استانی</span>
+                    <div class="metric-progress-wrapper">
+                        <div class="metric-progress-bar"><div class="metric-progress-fill" style="width: 70%; background: var(--accent-blue);"></div></div>
+                        <span class="metric-val">۷۰٪</span>
+                    </div>
+                </div>
+            </div>
+            <div class="qualitative-analysis">
+                <div class="analysis-box strength-box">
+                    <div class="analysis-box-title">✓ نقاط قوت کلیدی:</div>
+                    شاخص بازسازی و پایداری مسکن روستایی (۶۸٪) تراز مثبتی را نشان داده و فرآیند اداری معرفی سهمیه‌ها به سیستم بانکی از انضباط بالایی برخوردار است.
+                </div>
+                <div class="analysis-box weakness-box">
+                    <div class="analysis-box-title">✗ نقاط ضعف ساختاری:</div>
+                    تاخیرات بسیار شدید در تامین زمین و آغاز کارهای ساختمانی بخش تفاهم‌نامه‌های مسکن محرومین؛ راندمان ۲۶ درصدی در این بخش قابل قبول نیست.
+                </div>
+                <div class="analysis-box proposal-box">
+                    <div class="analysis-box-title">⚡ پیشنهاد بهبود راهبردی:</div>
+                    صدور دستور ستادی جهت همگام‌سازی سریع کمیته امداد و بنیاد مسکن استان برای تامین سرپناه خانوارهای تحت پوشش و تسریع در ۲۵۵ واحد جدید.
+                </div>
+            </div>
+            <div class="source-footer">مرجع: حوزه معاونت امور بازسازی و مسکن روستایی - صفحات ۳۱ و ۳۶</div>
+        </div>
+
+        <div class="province-card">
+            <div class="province-main-header">
+                <img src="./Khuzestan.png" class="province-badge-icon" alt="خوزستان">
+                <div class="province-name-title">استان خوزستان</div>
+            </div>
+            <div class="metrics-list">
+                <div class="metric-row">
+                    <span class="metric-label">۱. تحقق برنامه مصوب عمران روستایی</span>
+                    <div class="metric-progress-wrapper">
+                        <div class="metric-progress-bar"><div class="metric-progress-fill" style="width: 82%; background: var(--status-success);"></div></div>
+                        <span class="metric-val">۸۲٪</span>
+                    </div>
+                </div>
+                <div class="metric-row">
+                    <span class="metric-label">۲. پیشرفت فیزیکی نهایی پروژه‌ها</span>
+                    <div class="metric-progress-wrapper">
+                        <div class="metric-progress-bar"><div class="metric-progress-fill" style="width: 68%; background: var(--accent-blue);"></div></div>
+                        <span class="metric-val">۶۸٪</span>
+                    </div>
+                </div>
+                <div class="metric-row">
+                    <span class="metric-label">۳. درصد معرفی سهمیه به بانک‌های عامل</span>
+                    <div class="metric-progress-wrapper">
+                        <div class="metric-progress-bar"><div class="metric-progress-fill" style="width: 81%; background: var(--accent-blue);"></div></div>
+                        <span class="metric-val">۸۱٪</span>
+                    </div>
+                </div>
+                <div class="metric-row">
+                    <span class="metric-label">۴. نرخ انعقاد قرارداد تسهیلات بانکی</span>
+                    <div class="metric-progress-wrapper">
+                        <div class="metric-progress-bar"><div class="metric-progress-fill" style="width: 81%; background: var(--status-success);"></div></div>
+                        <span class="metric-val">۸۱٪</span>
+                    </div>
+                </div>
+                <div class="metric-row">
+                    <span class="metric-label">۵. شاخص پدیداری و مسکن مقاوم روستایی</span>
+                    <div class="metric-progress-wrapper">
+                        <div class="metric-progress-bar"><div class="metric-progress-fill" style="width: 45%; background: var(--status-danger);"></div></div>
+                        <span class="metric-val">۴۵٪</span>
+                    </div>
+                </div>
+                <div class="metric-row">
+                    <span class="metric-label">۶. عملکرد مسکن محرومین (بنیادساخت)</span>
+                    <div class="metric-progress-wrapper">
+                        <div class="metric-progress-bar"><div class="metric-progress-fill" style="width: 51%; background: var(--status-warning);"></div></div>
+                        <span class="metric-val">۵۱٪</span>
+                    </div>
+                </div>
+                <div class="metric-row">
+                    <span class="metric-label">۷. کارایی جذب منابع و اعتبارات استانی</span>
+                    <div class="metric-progress-wrapper">
+                        <div class="metric-progress-bar"><div class="metric-progress-fill" style="width: 79%; background: var(--accent-blue);"></div></div>
+                        <span class="metric-val">۷۹٪</span>
+                    </div>
+                </div>
+            </div>
+            <div class="qualitative-analysis">
+                <div class="analysis-box strength-box">
+                    <div class="analysis-box-title">✓ نقاط قوت کلیدی:</div>
+                    تطابق کامل معرفی سهمیه‌ها با انعقاد قراردادهای نهایی بانک‌های عامل (هر دو شاخص روی مرز ۸۱٪) که مانع رسوب منابع دولتی شده است.
+                </div>
+                <div class="analysis-box weakness-box">
+                    <div class="analysis-box-title">✗ نقاط ضعف ساختاری:</div>
+                    پایین بودن شدید نرخ پایداری ابنیه و مسکن مقاوم روستایی (۴۵٪) در مقایسه با بافت‌های لرزه‌خیز و خطرپذیر استان خوزستان.
+                </div>
+                <div class="analysis-box proposal-box">
+                    <div class="analysis-box-title">⚡ پیشنهاد بهبود راهبردی:</div>
+                    تغییر اولویت تسهیلات طرح ویژه سال آتی به سمت بافت‌های فرسوده روستایی خوزستان و شهرهای زیر ۲۵ هزار نفر.
+                </div>
+            </div>
+            <div class="source-footer">مرجع: دفتر مسکن روستایی معاونت امور بازسازی - صفحات ۶ و ۳۱</div>
+        </div>
+
+        <div class="province-card" style="border: 2px solid var(--status-danger);">
+            <div class="province-main-header">
+                <img src="./Kordestan.png" class="province-badge-icon" style="border-color:var(--status-danger);" alt="کردستان">
+                <div class="province-name-title">استان کردستان <span style="font-size:12px; color:var(--status-danger); font-weight:bold;">(وضعیت: ریسک برنامه‌ای)</span></div>
+            </div>
+            <div class="metrics-list">
+                <div class="metric-row">
+                    <span class="metric-label">۱. تحقق برنامه مصوب عمران روستایی</span>
+                    <div class="metric-progress-wrapper">
+                        <div class="metric-progress-bar"><div class="metric-progress-fill" style="width: 64%; background: var(--status-warning);"></div></div>
+                        <span class="metric-val">۶۴٪</span>
+                    </div>
+                </div>
+                <div class="metric-row">
+                    <span class="metric-label">۲. پیشرفت فیزیکی نهایی پروژه‌ها</span>
+                    <div class="metric-progress-wrapper">
+                        <div class="metric-progress-bar"><div class="metric-progress-fill" style="width: 64%; background: var(--status-warning);"></div></div>
+                        <span class="metric-val">۶۴٪</span>
+                    </div>
+                </div>
+                <div class="metric-row">
+                    <span class="metric-label">۳. درصد معرفی سهمیه به بانک‌های عامل</span>
+                    <div class="metric-progress-wrapper">
+                        <div class="metric-progress-bar"><div class="metric-progress-fill" style="width: 81%; background: var(--accent-blue);"></div></div>
+                        <span class="metric-val">۸۱٪</span>
+                    </div>
+                </div>
+                <div class="metric-row">
+                    <span class="metric-label">۴. نرخ انعقاد قرارداد تسهیلات بانکی</span>
+                    <div class="metric-progress-wrapper">
+                        <div class="metric-progress-bar"><div class="metric-progress-fill" style="width: 41%; background: var(--status-danger);"></div></div>
+                        <span class="metric-val">۴۱٪</span>
+                    </div>
+                </div>
+                <div class="metric-row">
+                    <span class="metric-label">۵. شاخص پدیداری و مسکن مقاوم روستایی</span>
+                    <div class="metric-progress-wrapper">
+                        <div class="metric-progress-bar"><div class="metric-progress-fill" style="width: 44%; background: var(--status-danger);"></div></div>
+                        <span class="metric-val">۴۴٪</span>
+                    </div>
+                </div>
+                <div class="metric-row">
+                    <span class="metric-label">۶. عملکرد مسکن محرومین (بنیادساخت)</span>
+                    <div class="metric-progress-wrapper">
+                        <div class="metric-progress-bar"><div class="metric-progress-fill" style="width: 64%; background: var(--status-success);"></div></div>
+                        <span class="metric-val">۶۴٪</span>
+                    </div>
+                </div>
+                <div class="metric-row">
+                    <span class="metric-label">۷. کارایی جذب منابع و اعتبارات استانی</span>
+                    <div class="metric-progress-wrapper">
+                        <div class="metric-progress-bar"><div class="metric-progress-fill" style="width: 48%; background: var(--status-danger);"></div></div>
+                        <span class="metric-val">۴۸٪</span>
+                    </div>
+                </div>
+            </div>
+            <div class="qualitative-analysis">
+                <div class="analysis-box strength-box">
+                    <div class="analysis-box-title">✓ نقاط قوت کلیدی:</div>
+                    کسب تراز قابل قبول ۶۴ درصدی در تحویل واحدهای مسکونی محرومین از محل پروژه‌های انتقالی سنوات گذشته بنیادساخت.
+                </div>
+                <div class="analysis-box weakness-box">
+                    <div class="analysis-box-title">✗ نقاط ضعف ساختاری (ریسک بالا):</div>
+                    گسست شدید در فرآیند تسهیلات دهی؛ علیرغم معرفی ۸۱ درصدی متقاضیان به بانک‌ها، فقط ۴۱٪ منجر به عقد قرارداد شده که رتبه آخر کشور است.
+                </div>
+                <div class="analysis-box proposal-box">
+                    <div class="analysis-box-title">⚡ پیشنهاد بهبود راهبردی:</div>
+                    الزام مدیر کل استان به برگزاری جلسات اضطراری شورای مسکن استان با بانک‌های عامل سرپرستی جهت حل مشکل ضامن زنجیره‌ای.
+                </div>
+            </div>
+            <div class="source-footer">مرجع: گزارش کارشناسی ارزیابی معاونت امور بازسازی - صفحات ۳۱، ۳۳ و ۳۸</div>
+        </div>
+
+        <div class="province-card" style="border: 2px solid var(--status-success);">
+            <div class="province-main-header">
+                <img src="./Kermanshah.png" class="province-badge-icon" style="border-color:var(--status-success);" alt="کرمانشاه">
+                <div class="province-name-title">استان کرمانشاه <span style="font-size:12px; color:var(--status-success); font-weight:bold;">(استان پیشرو)</span></div>
+            </div>
+            <div class="metrics-list">
+                <div class="metric-row">
+                    <span class="metric-label">۱. تحقق برنامه مصوب عمران روستایی</span>
+                    <div class="metric-progress-wrapper">
+                        <div class="metric-progress-bar"><div class="metric-progress-fill" style="width: 82%; background: var(--status-success);"></div></div>
+                        <span class="metric-val">۸۲٪</span>
+                    </div>
+                </div>
+                <div class="metric-row">
+                    <span class="metric-label">۲. پیشرفت فیزیکی نهایی پروژه‌ها</span>
+                    <div class="metric-progress-wrapper">
+                        <div class="metric-progress-bar"><div class="metric-progress-fill" style="width: 82%; background: var(--status-success);"></div></div>
+                        <span class="metric-val">۸۲٪</span>
+                    </div>
+                </div>
+                <div class="metric-row">
+                    <span class="metric-label">۳. درصد معرفی سهمیه به بانک‌های عامل</span>
+                    <div class="metric-progress-wrapper">
+                        <div class="metric-progress-bar"><div class="metric-progress-fill" style="width: 78%; background: var(--accent-blue);"></div></div>
+                        <span class="metric-val">۷۸٪</span>
+                    </div>
+                </div>
+                <div class="metric-row">
+                    <span class="metric-label">۴. نرخ انعقاد قرارداد تسهیلات بانکی</span>
+                    <div class="metric-progress-wrapper">
+                        <div class="metric-progress-bar"><div class="metric-progress-fill" style="width: 86%; background: var(--status-success);"></div></div>
+                        <span class="metric-val">۸۶٪</span>
+                    </div>
+                </div>
+                <div class="metric-row">
+                    <span class="metric-label">۵. شاخص پدیداری و مسکن مقاوم روستایی</span>
+                    <div class="metric-progress-wrapper">
+                        <div class="metric-progress-bar"><div class="metric-progress-fill" style="width: 76%; background: var(--status-success);"></div></div>
+                        <span class="metric-val">۷۶٪</span>
+                    </div>
+                </div>
+                <div class="metric-row">
+                    <span class="metric-label">۶. عملکرد مسکن محرومین (بنیادساخت)</span>
+                    <div class="metric-progress-wrapper">
+                        <div class="metric-progress-bar"><div class="metric-progress-fill" style="width: 60%; background: var(--status-warning);"></div></div>
+                        <span class="metric-val">۶۰٪</span>
+                    </div>
+                </div>
+                <div class="metric-row">
+                    <span class="metric-label">۷. کارایی جذب منابع و اعتبارات استانی</span>
+                    <div class="metric-progress-wrapper">
+                        <div class="metric-progress-bar"><div class="metric-progress-fill" style="width: 90%; background: var(--status-success);"></div></div>
+                        <span class="metric-val">۹۰٪</span>
+                    </div>
+                </div>
+            </div>
+            <div class="qualitative-analysis">
+                <div class="analysis-box strength-box">
+                    <div class="analysis-box-title">✓ نقاط قوت کلیدی:</div>
+                    عملکرد برجسته در جذب منابع استانی (۹۰٪) و نرخ انعقاد قرارداد ۸۶ درصدی پرونده‌های معرفی‌شده؛ بالاترین سطح انضباط در منطقه.
+                </div>
+                <div class="analysis-box weakness-box">
+                    <div class="analysis-box-title">✗ نقاط ضعف ساختاری:</div>
+                    کاهش جزئی سرعت اولیه عملیات اجرایی پی‌کنی و فونداسیون در کدهای جدید تخصیص یافته مسکن محرومین تحت وب سال جاری.
+                </div>
+                <div class="analysis-box proposal-box">
+                    <div class="analysis-box-title">⚡ پیشنهاد بهبود راهبردی:</div>
+                    تقدیر کتبی ستاد از مدیریت امور بازسازی استان کرمانشاه به دلیل حفظ شاخص بالای مقاوم سازی (۷۶٪) و تعمیم مدل موفق به استان‌های مجاور.
+                </div>
+            </div>
+            <div class="source-footer">مرجع: دفتر ارزیابی عملکرد و پایش معاونت بازسازی - صفحات ۶ و ۳۱</div>
+        </div>
+
+        <div class="province-card" style="border: 2px solid var(--status-danger);">
+            <div class="province-main-header">
+                <img src="./Lorestan.png" class="province-badge-icon" style="border-color:var(--status-danger);" alt="لرستان">
+                <div class="province-name-title">استان لرستان <span style="font-size:12px; color:var(--status-danger); font-weight:bold;">(وضعیت: ریسک عملیاتی)</span></div>
+            </div>
+            <div class="metrics-list">
+                <div class="metric-row">
+                    <span class="metric-label">۱. تحقق برنامه مصوب عمران روستایی</span>
+                    <div class="metric-progress-wrapper">
+                        <div class="metric-progress-bar"><div class="metric-progress-fill" style="width: 64%; background: var(--status-warning);"></div></div>
+                        <span class="metric-val">۶۴٪</span>
+                    </div>
+                </div>
+                <div class="metric-row">
+                    <span class="metric-label">۲. پیشرفت فیزیکی نهایی پروژه‌ها</span>
+                    <div class="metric-progress-wrapper">
+                        <div class="metric-progress-bar"><div class="metric-progress-fill" style="width: 64%; background: var(--status-warning);"></div></div>
+                        <span class="metric-val">۶۴٪</span>
+                    </div>
+                </div>
+                <div class="metric-row">
+                    <span class="metric-label">۳. درصد معرفی سهمیه به بانک‌های عامل</span>
+                    <div class="metric-progress-wrapper">
+                        <div class="metric-progress-bar"><div class="metric-progress-fill" style="width: 69%; background: var(--status-danger);"></div></div>
+                        <span class="metric-val">۶۹٪</span>
+                    </div>
+                </div>
+                <div class="metric-row">
+                    <span class="metric-label">۴. نرخ انعقاد قرارداد تسهیلات بانکی</span>
+                    <div class="metric-progress-wrapper">
+                        <div class="metric-progress-bar"><div class="metric-progress-fill" style="width: 62%; background: var(--status-warning);"></div></div>
+                        <span class="metric-val">۶۲٪</span>
+                    </div>
+                </div>
+                <div class="metric-row">
+                    <span class="metric-label">۵. شاخص پدیداری و مسکن مقاوم روستایی</span>
+                    <div class="metric-progress-wrapper">
+                        <div class="metric-progress-bar"><div class="metric-progress-fill" style="width: 78%; background: var(--status-success);"></div></div>
+                        <span class="metric-val">۷۸٪</span>
+                    </div>
+                </div>
+                <div class="metric-row">
+                    <span class="metric-label">۶. عملکرد مسکن محرومین (بنیادساخت)</span>
+                    <div class="metric-progress-wrapper">
+                        <div class="metric-progress-bar"><div class="metric-progress-fill" style="width: 15%; background: var(--status-danger);"></div></div>
+                        <span class="metric-val">۱۵٪</span>
+                    </div>
+                </div>
+                <div class="metric-row">
+                    <span class="metric-label">۷. کارایی جذب منابع و اعتبارات استانی</span>
+                    <div class="metric-progress-wrapper">
+                        <div class="metric-progress-bar"><div class="metric-progress-fill" style="width: 58%; background: var(--status-danger);"></div></div>
+                        <span class="metric-val">۵۸٪</span>
+                    </div>
+                </div>
+            </div>
+            <div class="qualitative-analysis">
+                <div class="analysis-box strength-box">
+                    <div class="analysis-box-title">✓ نقاط قوت کلیدی:</div>
+                    برخورداری از نرخ ممتازی در شاخص مسکن مقاوم روستایی (۷۸٪) که ناشی از برکات بازسازی نوسازی‌های اصولی ادوار گذشته است.
+                </div>
+                <div class="analysis-box weakness-box">
+                    <div class="analysis-box-title">✗ نقاط ضعف ساختاری (بحرانی):</div>
+                    بحران جدی و رکود شدید کارگاهی در مسکن محرومین با رتبه آخر و تحقق ناچیز ۱۵ درصدی در تفاهم‌نامه‌های واگذار شده سنواتی.
+                </div>
+                <div class="analysis-box proposal-box">
+                    <div class="analysis-box-title">⚡ پیشنهاد بهبود راهبردی:</div>
+                    اعزام تیم کارشناسی ستاد و بازرسان دفتر مسکن روستایی جهت بررسی موانع کارگاه‌ها و فعال‌سازی مجدد کارهای ابنیه مسکن محرومین لرستان.
+                </div>
+            </div>
+            <div class="source-footer">مرجع: کارنامه تجمعی عملکرد بازسازی استان‌ها - صفحات ۶، ۳۴ و ۳۵</div>
+        </div>
+
+        <div class="province-card">
+            <div class="province-main-header">
+                <img src="./Hamedan.png" class="province-badge-icon" alt="همدان">
+                <div class="province-name-title">استان همدان</div>
+            </div>
+            <div class="metrics-list">
+                <div class="metric-row">
+                    <span class="metric-label">۱. تحقق برنامه مصوب عمران روستایی</span>
+                    <div class="metric-progress-wrapper">
+                        <div class="metric-progress-bar"><div class="metric-progress-fill" style="width: 55%; background: var(--status-danger);"></div></div>
+                        <span class="metric-val">۵۵٪</span>
+                    </div>
+                </div>
+                <div class="metric-row">
+                    <span class="metric-label">۲. پیشرفت فیزیکی نهایی پروژه‌ها</span>
+                    <div class="metric-progress-wrapper">
+                        <div class="metric-progress-bar"><div class="metric-progress-fill" style="width: 55%; background: var(--status-danger);"></div></div>
+                        <span class="metric-val">۵۵٪</span>
+                    </div>
+                </div>
+                <div class="metric-row">
+                    <span class="metric-label">۳. درصد معرفی سهمیه به بانک‌های عامل</span>
+                    <div class="metric-progress-wrapper">
+                        <div class="metric-progress-bar"><div class="metric-progress-fill" style="width: 78%; background: var(--accent-blue);"></div></div>
+                        <span class="metric-val">۷۸٪</span>
+                    </div>
+                </div>
+                <div class="metric-row">
+                    <span class="metric-label">۴. نرخ انعقاد قرارداد تسهیلات بانکی</span>
+                    <div class="metric-progress-wrapper">
+                        <div class="metric-progress-bar"><div class="metric-progress-fill" style="width: 79%; background: var(--status-success);"></div></div>
+                        <span class="metric-val">۷۹٪</span>
+                    </div>
+                </div>
+                <div class="metric-row">
+                    <span class="metric-label">۵. شاخص پدیداری و مسکن مقاوم روستایی</span>
+                    <div class="metric-progress-wrapper">
+                        <div class="metric-progress-bar"><div class="metric-progress-fill" style="width: 65%; background: var(--accent-blue);"></div></div>
+                        <span class="metric-val">۶۵٪</span>
+                    </div>
+                </div>
+                <div class="metric-row">
+                    <span class="metric-label">۶. عملکرد مسکن محرومین (بنیادساخت)</span>
+                    <div class="metric-progress-wrapper">
+                        <div class="metric-progress-bar"><div class="metric-progress-fill" style="width: 49%; background: var(--status-warning);"></div></div>
+                        <span class="metric-val">۴۹٪</span>
+                    </div>
+                </div>
+                <div class="metric-row">
+                    <span class="metric-label">۷. کارایی جذب منابع و اعتبارات استانی</span>
+                    <div class="metric-progress-wrapper">
+                        <div class="metric-progress-bar"><div class="metric-progress-fill" style="width: 76%; background: var(--accent-blue);"></div></div>
+                        <span class="metric-val">۷۶٪</span>
+                    </div>
+                </div>
+            </div>
+            <div class="qualitative-analysis">
+                <div class="analysis-box strength-box">
+                    <div class="analysis-box-title">✓ نقاط قوت کلیدی:</div>
+                    تعامل ستودنی با شبکه بانکی استان؛ ۷۹٪ از کل پرونده‌های معرفی شده به قرارداد قطعی تخصیص منابع مبدل شده‌اند.
+                </div>
+                <div class="analysis-box weakness-box">
+                    <div class="analysis-box-title">✗ نقاط ضعف ساختاری:</div>
+                    افت مشهود فرآیند فیزیکی پروژه‌ها (۵۵٪) که گویای وجود گره‌های اجرایی کارگاهی پس از تامین نقدینگی و منابع بانکی است.
+                </div>
+                <div class="analysis-box proposal-box">
+                    <div class="analysis-box-title">⚡ پیشنهاد بهبود راهبردی:</div>
+                    مکلف سازی ناظران عالی استان جهت تشدید بازدیدها و حل اختلافات حقوقی کارفرمایی کارگاه‌ها جهت ارتقای تراز پیشرفت فیزیکی.
+                </div>
+            </div>
+            <div class="source-footer">مرجع: گزارش مستند ارزیابی معاونت امور بازسازی بنیاد مسکن - صفحه ۳۲</div>
+        </div>
+
+    </div>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            
+            // تنظیم فونت بومی وزیر متن بر روی هسته چارت جی اس
+            Chart.defaults.font.family = 'Vazirmatn, Tahoma';
+            Chart.defaults.color = '#334155';
+
+            // ۱. نمودار اول: مقایسه میله‌ای چهار شاخص کلیدی در ۶ استان کامل با پالت رنگ روشن
+            const ctx1 = document.getElementById('barChartProvinces').getContext('2d');
+            new Chart(ctx1, {
+                type: 'bar',
+                data: {
+                    labels: ['ایلام', 'خوزستان', 'کردستان', 'کرمانشاه', 'لرستان', 'همدان'],
+                    datasets: [
+                        {
+                            label: 'معرفی به بانک (٪)',
+                            data: [89, 81, 81, 78, 69, 78],
+                            backgroundColor: '#0284c7',
+                            borderRadius: 4
+                        },
+                        {
+                            label: 'انعقاد قرارداد (٪)',
+                            data: [68, 81, 41, 86, 62, 79],
+                            backgroundColor: '#059669',
+                            borderRadius: 4
+                        },
+                        {
+                            label: 'پیشرفت فیزیکی (٪)',
+                            data: [61, 68, 64, 82, 64, 55],
+                            backgroundColor: '#d97706',
+                            borderRadius: 4
+                        },
+                        {
+                            label: 'مسکن مقاوم (٪)',
+                            data: [68, 45, 44, 76, 78, 65],
+                            backgroundColor: '#dc2626',
+                            borderRadius: 4
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { 
+                            position: 'top', 
+                            labels: { font: { size: 11, weight: 'bold' } } 
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 100,
+                            grid: { color: '#f1f5f9' },
+                            ticks: { font: { size: 10 } }
+                        },
+                        x: { 
+                            grid: { display: false },
+                            ticks: { font: { size: 11, weight: 'bold' } }
+                        }
+                    }
+                }
+            });
+
+            // ۲. نمودار دوم: پایش پیشرفته تعهدات مسکن محرومین روستایی با تغییر پویای رنگ بر پایه کارایی
+            const ctx2 = document.getElementById('mمحرومینChart').getContext('2d');
+            new Chart(ctx2, {
+                type: 'bar',
+                data: {
+                    labels: ['کردستان', 'کرمانشاه', 'خوزستان', 'همدان', 'ایلام', 'لرستان'],
+                    datasets: [{
+                        label: 'نرخ تحقق کل تعهدات (٪)',
+                        data: [64, 60, 51, 49, 26, 15],
+                        backgroundColor: function(context) {
+                            const val = context.dataset.data[context.dataIndex];
+                            return val > 55 ? '#059669' : val > 30 ? '#d97706' : '#dc2626';
+                        },
+                        borderRadius: 6,
+                        barThickness: 26
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 100,
+                            grid: { color: '#f1f5f9' },
+                            title: { display: true, text: 'درصد تحقق برنامه مصوب', font: { size: 11 } }
+                        },
+                        x: { 
+                            grid: { display: false },
+                            ticks: { font: { size: 11, weight: 'bold' } }
+                        }
+                    }
+                }
+            });
+
+        });
+    </script>
+</body>
+</html>

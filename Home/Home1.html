@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>سامانه هوشمند مدیریتی ریاست - بنیاد مسکن</title>
+    
+    <style>
+        /* =========================================
+           بارگذاری آفلاین و اختصاصی فونت وزیرمتن
+           ========================================= */
+        @font-face {
+            font-family: 'Vazirmatn';
+            src: url('Vazirmatn-Regular.woff2') format('woff2');
+            font-weight: normal;
+            font-style: normal;
+            font-display: swap;
+        }
+
+        @font-face {
+            font-family: 'Vazirmatn';
+            src: url('Vazirmatn-Bold.woff2') format('woff2');
+            font-weight: bold;
+            font-style: normal;
+            font-display: swap;
+        }
+
+        /* =========================================
+           متغیرهای رنگی سازمانی و مدیریتی
+           ========================================= */
+        :root {
+            --bg-gradient: linear-gradient(135deg, #f8f9fc 0%, #eef2f7 100%);
+            --card-bg: rgba(255, 255, 255, 0.95);
+            --text-dark: #1e293b;
+            --text-muted: #64748b;
+            --primary-color: #0f3460;
+            --accent-color: #8b0000;
+            --shadow-sm: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+            --shadow-lg: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.05);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Vazirmatn', system-ui, -apple-system, sans-serif;
+            background: var(--bg-gradient);
+            color: var(--text-dark);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+        }
+
+        /* =========================================
+           هدر سامانه
+           ========================================= */
+        header {
+            text-align: center;
+            padding: 40px 20px 20px;
+            position: relative;
+            z-index: 10;
+        }
+
+        header h2 {
+            font-size: 1.2rem;
+            color: var(--text-muted);
+            font-weight: normal;
+            letter-spacing: 1px;
+            margin-bottom: 5px;
+        }
+
+        header h1 {
+            font-size: 2.2rem;
+            color: var(--accent-color);
+            font-weight: bold;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.05);
+        }
+
+        /* =========================================
+           ساختار متمرکز و بیضوی (دسکتاپ)
+           ========================================= */
+        .dashboard-container {
+            display: flex;
+            flex-direction: row;
+            justify-content: center;
+            align-items: center;
+            gap: 30px;
+            max-width: 1500px;
+            margin: 0 auto;
+            padding: 20px;
+            flex-grow: 1;
+        }
+
+        .side-col {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            width: 380px;
+            z-index: 2;
+        }
+
+        .center-col {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 40px;
+            width: 320px;
+            z-index: 1;
+        }
+
+        /* ایجاد فرم منحنی و متمرکز به سمت لوگو با استفاده از حاشیه‌ها */
+        /* ستون راست (آیتم‌های ۲ تا ۶) */
+        .side-col.right-col .card-link:nth-child(1) { margin-right: 40px; }
+        .side-col.right-col .card-link:nth-child(2) { margin-right: 20px; }
+        .side-col.right-col .card-link:nth-child(3) { margin-right: 0px; } /* نزدیک‌ترین به مرکز */
+        .side-col.right-col .card-link:nth-child(4) { margin-right: 20px; }
+        .side-col.right-col .card-link:nth-child(5) { margin-right: 40px; }
+
+        /* ستون چپ (آیتم‌های ۱۲ تا ۸ - از بالا به پایین) */
+        .side-col.left-col .card-link:nth-child(1) { margin-left: 40px; }
+        .side-col.left-col .card-link:nth-child(2) { margin-left: 20px; }
+        .side-col.left-col .card-link:nth-child(3) { margin-left: 0px; } /* نزدیک‌ترین به مرکز */
+        .side-col.left-col .card-link:nth-child(4) { margin-left: 20px; }
+        .side-col.left-col .card-link:nth-child(5) { margin-left: 40px; }
+
+        /* =========================================
+           طراحی کارت‌های مدیریتی
+           ========================================= */
+        .card-link {
+            text-decoration: none;
+            color: inherit;
+            display: block;
+            transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .card {
+            background: var(--card-bg);
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            border-radius: 16px;
+            padding: 18px;
+            display: flex;
+            align-items: center;
+            box-shadow: var(--shadow-sm);
+            backdrop-filter: blur(10px);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 3px;
+            background: transparent;
+            transition: background 0.3s ease;
+        }
+
+        .card-link:hover {
+            transform: translateY(-3px) scale(1.02);
+        }
+
+        .card-link:hover .card {
+            box-shadow: var(--shadow-lg);
+            border-color: rgba(15, 52, 96, 0.1);
+        }
+
+        .card-link:hover .card::before {
+            background: var(--primary-color);
+        }
+
+        /* ستون چپ: آیکون در سمت چپ قرار گیرد تا تقارن حفظ شود */
+        .left-col .card {
+            flex-direction: row-reverse;
+        }
+
+        /* کارت‌های مرکزی */
+        .center-col .card {
+            flex-direction: column;
+            text-align: center;
+            padding: 15px 25px;
+            min-width: 200px;
+        }
+        
+        .center-col .card .icon-wrapper { margin: 0 0 10px 0; }
+        .center-col .card .card-title { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+
+        /* =========================================
+           آیکون‌ها و تایپوگرافی
+           ========================================= */
+        .icon-wrapper {
+            flex-shrink: 0;
+            margin: 0 15px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .icon-wrapper img {
+            width: 55px;
+            height: 55px;
+            object-fit: contain;
+            filter: drop-shadow(0 4px 4px rgba(0,0,0,0.08));
+            transition: transform 0.4s ease;
+        }
+
+        .card-link:hover .icon-wrapper img {
+            transform: scale(1.1) rotate(3deg);
+        }
+
+        .card-content {
+            flex-grow: 1;
+        }
+
+        .card-title {
+            font-size: 1.05rem;
+            font-weight: bold;
+            color: var(--primary-color);
+            margin-bottom: 8px;
+            border-bottom: 1px solid rgba(0,0,0,0.05);
+            padding-bottom: 6px;
+        }
+
+        .card-bullets {
+            list-style: none;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            column-count: 2;
+            column-gap: 15px;
+        }
+
+        .card-bullets li {
+            margin-bottom: 5px;
+            position: relative;
+            padding-right: 12px;
+            break-inside: avoid;
+            line-height: 1.4;
+        }
+
+        .card-bullets li::before {
+            content: '';
+            position: absolute;
+            right: 0;
+            top: 6px;
+            width: 4px;
+            height: 4px;
+            background-color: var(--accent-color);
+            border-radius: 50%;
+            opacity: 0.7;
+        }
+
+        /* =========================================
+           لوگوی متحرک مرکزی
+           ========================================= */
+        .center-logo {
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .center-logo img {
+            width: 280px;
+            height: auto;
+            filter: drop-shadow(0 15px 30px rgba(0,0,0,0.15));
+            transition: transform 0.5s ease;
+            z-index: 10;
+        }
+
+        .center-logo:hover img {
+            transform: scale(1.05);
+        }
+
+        /* یک هاله نوری ملایم پشت لوگو برای تمرکز بیشتر */
+        .center-logo::after {
+            content: '';
+            position: absolute;
+            width: 200px;
+            height: 200px;
+            background: radial-gradient(circle, rgba(255,255,255,1) 0%, rgba(255,255,255,0) 70%);
+            z-index: 1;
+        }
+
+        /* =========================================
+           واکنش‌گرایی (تبلت و موبایل)
+           ========================================= */
+        @media (max-width: 1200px) {
+            .dashboard-container {
+                flex-direction: column;
+                gap: 40px;
+            }
+            .side-col, .center-col {
+                width: 100%;
+                max-width: 600px;
+            }
+            /* لغو حاشیه‌های منحنی در موبایل و تبلت */
+            .side-col.right-col .card-link,
+            .side-col.left-col .card-link { margin: 0 !important; }
+            .left-col .card { flex-direction: row; }
+        }
+
+        @media (max-width: 768px) {
+            .card-bullets { column-count: 1; }
+            header h1 { font-size: 1.6rem; }
+            .icon-wrapper img { width: 45px; height: 45px; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h2>سامانه هوشمند مدیریتی ریاست</h2>
+        <h1>بنیاد مسکن انقلاب اسلامی</h1>
+    </header>
+
+    <main class="dashboard-container">
+        
+        <div class="side-col right-col">
+            <a href="#presidency" class="card-link">
+                <div class="card">
+                    <div class="icon-wrapper"><img src="ICO_02.png" alt="ارتباط با ریاست"></div>
+                    <div class="card-content">
+                        <div class="card-title">ارتباط با ریاست</div>
+                    </div>
+                </div>
+            </a>
+
+            <a href="#hr" class="card-link">
+                <div class="card">
+                    <div class="icon-wrapper"><img src="ICO_03.png" alt="امور پرسنلی"></div>
+                    <div class="card-content">
+                        <div class="card-title">امور پرسنلی و حقوقی</div>
+                        <ul class="card-bullets">
+                            <li>پرونده‌های حقوقی</li>
+                            <li>ارزشیابی کارکنان</li>
+                            <li>وضعیت استخدامی</li>
+                            <li>آموزش و ارتقاء</li>
+                            <li>بانک اطلاعات نیروی انسانی</li>
+                        </ul>
+                    </div>
+                </div>
+            </a>
+
+            <a href="#ai" class="card-link">
+                <div class="card">
+                    <div class="icon-wrapper"><img src="ICO_04.png" alt="هوش مصنوعی"></div>
+                    <div class="card-content">
+                        <div class="card-title">هوش مصنوعی</div>
+                        <ul class="card-bullets">
+                            <li>شناسایی ناهنجاری‌ها</li>
+                            <li>پایش و هشدار هوشمند</li>
+                            <li>تحلیل و ارائه پیشنهاد</li>
+                            <li>پیش‌بینی و تولید سناریو</li>
+                            <li>طبقه‌بندی خودکار</li>
+                        </ul>
+                    </div>
+                </div>
+            </a>
+
+            <a href="#provinces" class="card-link">
+                <div class="card">
+                    <div class="icon-wrapper"><img src="ICO_05.png" alt="امور استان‌ها"></div>
+                    <div class="card-content">
+                        <div class="card-title">امور استان‌ها</div>
+                        <ul class="card-bullets">
+                            <li>عملکرد استانی</li>
+                            <li>شاخص‌های توسعه</li>
+                            <li>وضعیت پروژه‌ها</li>
+                            <li>منابع و اعتبارات</li>
+                            <li>ارزیابی مدیران استانی</li>
+                        </ul>
+                    </div>
+                </div>
+            </a>
+
+            <a href="#systems" class="card-link">
+                <div class="card">
+                    <div class="icon-wrapper"><img src="ICO_06.png" alt="سامانه‌های بنیاد"></div>
+                    <div class="card-content">
+                        <div class="card-title">سامانه‌های بنیاد مسکن</div>
+                        <ul class="card-bullets">
+                            <li>پرتال اینترنتی</li>
+                            <li>کتابخانه</li>
+                            <li>سامانه GIS</li>
+                            <li>سامانه رصد</li>
+                            <li>سامانه سماع</li>
+                            <li>نظام فنی روستایی</li>
+                        </ul>
+                    </div>
+                </div>
+            </a>
+        </div>
+
+        <div class="center-col">
+            <a href="#council" class="card-link">
+                <div class="card">
+                    <div class="icon-wrapper"><img src="ICO_01.png" alt="شورای مرکزی"></div>
+                    <div class="card-content"><div class="card-title">شورای مرکزی</div></div>
+                </div>
+            </a>
+
+            <div class="center-logo">
+                <img src="ArmAnimate.gif" alt="لوگوی متحرک بنیاد مسکن">
+            </div>
+
+            <a href="#departments" class="card-link">
+                <div class="card">
+                    <div class="icon-wrapper"><img src="ICO_07.png" alt="معاونت‌ها"></div>
+                    <div class="card-content"><div class="card-title">معاونت‌ها و ادارات ستادی</div></div>
+                </div>
+            </a>
+        </div>
+
+        <div class="side-col left-col">
+            <a href="#parliament" class="card-link">
+                <div class="card">
+                    <div class="icon-wrapper"><img src="ICO_12.png" alt="تعاملات پارلمانی"></div>
+                    <div class="card-content">
+                        <div class="card-title">تعاملات پارلمانی و دولتی</div>
+                        <ul class="card-bullets">
+                            <li>پایش طرح‌ها و لوایح</li>
+                            <li>تحلیل مواضع نمایندگان</li>
+                            <li>تعامل با وزارتخانه‌ها</li>
+                            <li>گزارش تعاملات استانی</li>
+                            <li>بانک دیدگاه‌ها</li>
+                        </ul>
+                    </div>
+                </div>
+            </a>
+
+            <a href="#monitoring" class="card-link">
+                <div class="card">
+                    <div class="icon-wrapper"><img src="ICO_11.png" alt="پایش عملکرد"></div>
+                    <div class="card-content">
+                        <div class="card-title">پایش و ارزیابی عملکرد</div>
+                        <ul class="card-bullets">
+                            <li>شاخص‌های کلان عملکردی</li>
+                            <li>گزارش دوره‌ای استان‌ها</li>
+                            <li>تحلیل انحرافات</li>
+                            <li>ارزیابی مدیران</li>
+                            <li>نمودارها و داشبوردها</li>
+                        </ul>
+                    </div>
+                </div>
+            </a>
+
+            <a href="#companies" class="card-link">
+                <div class="card">
+                    <div class="icon-wrapper"><img src="ICO_10.png" alt="شرکت‌ها"></div>
+                    <div class="card-content">
+                        <div class="card-title">امور شرکت‌ها و مجامع</div>
+                        <ul class="card-bullets">
+                            <li>اطلاعات مالی و مدیریتی</li>
+                            <li>عملکرد مجامع</li>
+                            <li>پایش پروژه‌های سرمایه‌گذاری</li>
+                            <li>عملکرد هیئت‌مدیره</li>
+                        </ul>
+                    </div>
+                </div>
+            </a>
+
+            <a href="#media" class="card-link">
+                <div class="card">
+                    <div class="icon-wrapper"><img src="ICO_09.png" alt="رسانه‌ها"></div>
+                    <div class="card-content">
+                        <div class="card-title">رسانه‌ها و شبکه‌های اجتماعی</div>
+                        <ul class="card-bullets">
+                            <li>پایش اخبار و گزارش‌ها</li>
+                            <li>تحلیل بازخورد رسانه‌ای</li>
+                            <li>رسانه‌های فعال‌تر</li>
+                            <li>تحلیل محتوای فضای مجازی</li>
+                            <li>رضایت رسانه‌ها</li>
+                        </ul>
+                    </div>
+                </div>
+            </a>
+
+            <a href="#projects" class="card-link">
+                <div class="card">
+                    <div class="icon-wrapper"><img src="ICO_08.png" alt="نظارت پروژه‌ها"></div>
+                    <div class="card-content">
+                        <div class="card-title">مدیریت و نظارت پروژه‌ها</div>
+                        <ul class="card-bullets">
+                            <li>نقشه پروژه‌ها</li>
+                            <li>پیشرفت فیزیکی</li>
+                            <li>تصاویر ماهواره‌ای</li>
+                            <li>فیلتر استانی و موضوعی</li>
+                            <li>رصد پروژه‌های کلیدی</li>
+                        </ul>
+                    </div>
+                </div>
+            </a>
+        </div>
+
+    </main>
+
+</body>
+</html>
